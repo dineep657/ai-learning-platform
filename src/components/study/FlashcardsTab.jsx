@@ -3,7 +3,13 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Button } from '../ui'
 
 export default function FlashcardsTab({ flashcards }) {
-  const cards = typeof flashcards === 'string' ? JSON.parse(flashcards) : flashcards
+  let cards
+  try {
+    cards = typeof flashcards === 'string' ? JSON.parse(flashcards) : flashcards
+  } catch (e) {
+    console.error('Flashcards parse error:', e.message, 'flashcards:', flashcards)
+    cards = null
+  }
 
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)

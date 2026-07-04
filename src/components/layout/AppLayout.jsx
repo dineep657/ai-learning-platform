@@ -1,7 +1,7 @@
 // components/layout/AppLayout.jsx — Premium dark SaaS sidebar
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../supabase/AuthContext'
+import { useAuth } from '../../auth/AuthContext'
 
 // Premium SVG Icons
 const DashboardIcon = ({ className }) => (
@@ -70,7 +70,7 @@ export default function AppLayout({ children }) {
   const handleSignOut = async () => {
     setSigningOut(true)
     await signOut()
-    navigate('/login')
+    navigate('/')
   }
 
   const initials = (user?.email || 'U').slice(0, 2).toUpperCase()
@@ -93,7 +93,7 @@ export default function AppLayout({ children }) {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 p-4 space-y-1 overflow-y-auto min-h-0">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 px-3 pt-2 pb-3">Menu</p>
         {NAV.map((item) => {
           const active = location.pathname === item.path
@@ -120,26 +120,25 @@ export default function AppLayout({ children }) {
       </nav>
 
       {/* User */}
-      <div className="p-4 border-t border-white/5">
-        <Link to="/profile" className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition-colors group">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shrink-0
-            bg-gradient-to-br from-slate-700 to-slate-800 text-slate-300 border border-white/10 group-hover:border-violet-500/30 transition-colors">
+      <div className="p-4 border-t border-white/5 shrink-0">
+        <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold shrink-0
+            bg-gradient-to-br from-slate-700 to-slate-800 text-slate-300 border border-white/10">
             {initials}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-white truncate">{emailName}</p>
             <p className="text-xs text-slate-500 truncate">{user?.email}</p>
           </div>
-        </Link>
-        <button
-          onClick={handleSignOut}
-          disabled={signingOut}
-          className="flex items-center gap-3 px-3 py-2.5 mt-1 w-full rounded-xl text-sm font-medium text-slate-400 
-            hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-200"
-        >
-          <LogoutIcon className="w-5 h-5" />
-          <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
-        </button>
+          <button
+            onClick={handleSignOut}
+            disabled={signingOut}
+            title="Sign out"
+            className="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-200 shrink-0"
+          >
+            <LogoutIcon className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </>
   )

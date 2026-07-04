@@ -1,6 +1,6 @@
 // pages/ProfilePage.jsx — user progress and analytics page
 import React, { useEffect, useState } from 'react'
-import { useAuth } from '../supabase/AuthContext'
+import { useAuth } from '../auth/AuthContext'
 import { getUserAnalytics } from '../services/analytics'
 import AppLayout from '../components/layout/AppLayout'
 import { Card, Badge, ProgressBar, Button, StatCard, Spinner } from '../components/ui'
@@ -11,7 +11,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getUserAnalytics(user.id)
+    getUserAnalytics()
       .then(setAnalytics)
       .catch(console.error)
       .finally(() => setLoading(false))

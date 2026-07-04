@@ -2,10 +2,10 @@
 // Uses Mozilla's pdf.js library (pdfjs-dist)
 
 import * as pdfjsLib from 'pdfjs-dist'
+import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
-// Use exact version from package.json to avoid version mismatch
-const PDFJS_VERSION = '4.0.379'
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.js`
+// Use local worker instead of CDN to avoid fetch failures
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
 
 /**
  * Extracts all text content from a PDF File object.

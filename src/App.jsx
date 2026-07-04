@@ -1,7 +1,8 @@
 import React from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { AuthProvider } from './supabase/AuthContext'
+import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './components/auth/ProtectedRoute'
+import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import DocumentsPage from './pages/DocumentsPage'
@@ -10,6 +11,7 @@ import QuizzesPage from './pages/QuizzesPage'
 import UploadPage from './pages/UploadPage'
 import StudyPage from './pages/StudyPage'
 import ProfilePage from './pages/ProfilePage'
+import DocumentChatPage from './pages/DocumentChatPage'
 
 export default function App() {
   return (
@@ -17,6 +19,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           {/* Public routes */}
+          <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
 
           {/* Protected routes — require auth */}
@@ -69,6 +72,14 @@ export default function App() {
             }
           />
           <Route
+            path="/chat/:id"
+            element={
+              <ProtectedRoute>
+                <DocumentChatPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/profile"
             element={
               <ProtectedRoute>
@@ -78,8 +89,7 @@ export default function App() {
           />
 
           {/* Default redirect */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -1,24 +1,25 @@
-// services/openai.js — OpenAI API integration with robust error handling
-// Uses GPT-4o-mini for cost-efficiency (~$0.001–0.003 per document)
+// services/ai.js — Groq API integration (free tier: 20 req/min, 500K tokens/day)
+// Get API key: https://console.groq.com/keys
 
-const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY
-const API_URL = 'https://api.openai.com/v1/chat/completions'
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY
+const API_URL = 'https://api.groq.com/openai/v1/chat/completions'
+const MODEL = 'llama-3.1-8b-instant' // or 'mixtral-8x7b-32768', 'gemma-7b-it'
 
 /**
- * Core chat completion with retry on rate-limit (429)
+ * Core chat completion with retry using Groq API
  */
-async function callOpenAI(messages, temperature = 0.4, retries = 2) {
-  if (!OPENAI_API_KEY) throw new Error('Missing VITE_OPENAI_API_KEY in .env')
+async function callGroq(messages, temperature = 0.4, retries = 2) {
+  if (!GROQ_API_KEY) throw new Error('Missing VITE_GROQ_API_KEY in .env')
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${OPENAI_API_KEY}`,
+        'Authorization': `Bearer ${GROQ_API_KEY}`,
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: MODEL,
         messages,
         temperature,
         max_tokens: 1500,
@@ -26,18 +27,19 @@ async function callOpenAI(messages, temperature = 0.4, retries = 2) {
     })
 
     if (res.status === 429 && attempt < retries) {
-      // Back off before retrying
       await new Promise(r => setTimeout(r, (attempt + 1) * 3000))
       continue
     }
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(err.error?.message || `OpenAI API error (${res.status})`)
+      const errText = await res.text()
+      console.error('Groq API error response:', errText)
+      throw new Error(`Groq API error (${res.status}): ${errText}`)
     }
 
     const data = await res.json()
-    return data.choices[0].message.content
+    console.log('Groq response:', data)
+    return data.choices?.[0]?.message?.content || ''
   }
 }
 
@@ -45,14 +47,15 @@ async function callOpenAI(messages, temperature = 0.4, retries = 2) {
  * Safely parse JSON from AI response — strips markdown fences
  */
 function safeJsonParse(text, fallback) {
+  console.log('Parsing AI response:', text.slice(0, 200))
   try {
     const clean = text
       .replace(/```json\s*/gi, '')
       .replace(/```\s*/g, '')
       .trim()
     return JSON.parse(clean)
-  } catch {
-    console.warn('JSON parse failed, using fallback:', text.slice(0, 200))
+  } catch (e) {
+    console.warn('JSON parse failed:', e.message)
     return fallback
   }
 }
@@ -82,7 +85,7 @@ export function chunkText(text, maxChars = 3500) {
  */
 export async function generateSummary(text) {
   const excerpt = text.slice(0, 6000)
-  const content = await callOpenAI([
+  const content = await callGroq([
     {
       role: 'system',
       content: `You are an expert educational content creator. Analyze the document and produce a clear, structured summary.
@@ -113,7 +116,7 @@ Rules: overview ≤120 words, 4-6 key points, topics are 1-3 words each.`,
  */
 export async function generateQuiz(text) {
   const excerpt = text.slice(0, 5500)
-  const content = await callOpenAI([
+  const content = await callGroq([
     {
       role: 'system',
       content: `You are an expert assessment designer. Create exactly 5 multiple-choice questions from the document.
@@ -139,7 +142,7 @@ Rules: "answer" is the 0-based index of the correct option. Make questions test 
  */
 export async function generateFlashcards(text) {
   const excerpt = text.slice(0, 5500)
-  const content = await callOpenAI([
+  const content = await callGroq([
     {
       role: 'system',
       content: `You are a spaced-repetition expert. Create exactly 8 flashcards from the document.

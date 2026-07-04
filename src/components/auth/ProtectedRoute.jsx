@@ -1,7 +1,7 @@
 // components/auth/ProtectedRoute.jsx — redirects unauthenticated users to login
 import React from 'react'
 import { Navigate } from 'react-router-dom'
-import { useAuth } from '../../supabase/AuthContext'
+import { useAuth } from '../../auth/AuthContext'
 
 export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
